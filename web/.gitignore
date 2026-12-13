@@ -1,0 +1,12 @@
+node_modules
+/.svelte-kit
+/build
+.DS_Store
+.env
+.env.*
+!.env.example
+vite.config.ts.timestamp-*
+# Model weights are fetched at runtime from the Hugging Face CDN and cached by
+# the browser; never commit them.
+*.onnx
+*.tflite

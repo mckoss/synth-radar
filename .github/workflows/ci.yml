@@ -2,13 +2,16 @@ name: CI
 
 # Every push and pull request: Python tool tests, Flutter analyze/test, APK build.
 # Pushes to main, version tags (v*) and manual runs also publish a GitHub Release
-# with the APK attached. See docs/releases.md.
+# with the APK attached. See docs/releases.md. Changes only under web/ (the PWA,
+# built by web.yml) don't trigger an APK build.
 
 on:
   push:
     branches: ["**"]
     tags: ["v*"]
+    paths-ignore: ["web/**", ".github/workflows/web.yml"]
   pull_request:
+    paths-ignore: ["web/**", ".github/workflows/web.yml"]
   workflow_dispatch:
     inputs:
       release:
