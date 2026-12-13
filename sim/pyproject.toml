@@ -1,0 +1,15 @@
+[project]
+name = "synth-radar-sim"
+version = "0.1.0"
+description = "Synthetic video for Synth Radar: Blender scenes, detection and speed scoring"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "opencv-python>=4.9",
+    "rfdetr>=1.2",
+    "ultralytics>=8.4",
+]
+
+[tool.uv]
+package = false
