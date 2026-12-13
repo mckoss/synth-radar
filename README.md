@@ -1,9 +1,18 @@
 # Synth Radar
 
-On-device, camera-based vehicle speed estimation for Android (Flutter + native Camera2).
-See [plan.md](plan.md) for the design and roadmap.
+On-device, camera-based vehicle speed estimation: a phone held like a radar gun.
 
-## Current state: Phase 0 recorder
+**Two platform options live side by side while the choice is open:**
+
+| Option | Where | Plan |
+|---|---|---|
+| Flutter + native Android (Camera2) | `app/`, `packages/`, `tools/` | [plan.md](plan.md): the measurement design and roadmap |
+| PWA (browser, WebGPU) | `web/` | [docs/pwa-plan.md](docs/pwa-plan.md): platform comparison, PWA constraints, model selection |
+
+The PWA deploys to <https://mckoss.com/synth-radar/> from `main` (GitHub Actions →
+Pages). See [web/README.md](web/README.md).
+
+## Native: Phase 0 recorder
 
 The app records measurement-grade passes: video with per-frame lens metadata, a high-rate
 IMU log, and tester annotations. There is no speed estimate yet.
