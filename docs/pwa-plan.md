@@ -250,7 +250,7 @@ evidence package and reporting, all as in `plan.md` §6, ported to the browser.
 
 1. **Platform** (§0): PWA, native, or both after the Phase 0 comparison.
 2. **License** (§3.3): stay MIT and skip shipping YOLO, or go AGPL to allow it.
-3. **Target phones** beyond the Pixel 10 Pro: which iPhone?
+3. **Target phones:** Pixel 10 Pro confirmed as the primary device (and the model for the CGI sim, [`sim-plan.md`](sim-plan.md)). Which iPhone?
 4. **Speed readout vs. scope.** Is the radar scope a nice extra, or should the UI be built
    around a single big speed number like a real radar gun?
 

@@ -9,6 +9,8 @@ On-device, camera-based vehicle speed estimation: a phone held like a radar gun.
 | Flutter + native Android (Camera2) | `app/`, `packages/`, `tools/` | [plan.md](plan.md): the measurement design and roadmap |
 | PWA (browser, WebGPU) | `web/` | [docs/pwa-plan.md](docs/pwa-plan.md): platform comparison, PWA constraints, model selection |
 
+Synthetic CGI test video (Blender, Pixel 10 Pro optics): [docs/sim-plan.md](docs/sim-plan.md).
+
 The PWA deploys to <https://mckoss.com/synth-radar/> from `main` (GitHub Actions →
 Pages). See [web/README.md](web/README.md).
 

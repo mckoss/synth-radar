@@ -1,7 +1,7 @@
 {
 	"name": "synth-radar",
 	"private": true,
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "A PWA that turns a phone camera and an on-device vision model into a synthetic radar (PPI) display.",
 	"type": "module",
 	"scripts": {
