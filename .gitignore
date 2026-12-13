@@ -4,3 +4,11 @@ data/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Simulation renders and downloaded assets (docs/sim-plan.md)
+sim/out/
+sim/assets/*
+!sim/assets/assets.json
+!sim/assets/CREDITS.md
+.venv/
+*.pt

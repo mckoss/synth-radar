@@ -1,0 +1,19 @@
+{
+  "comment": "Phase S0 (docs/sim-plan.md): one car, clean EEVEE renders, Pixel 10 Pro 1x at 4K30. Road runs along +Y; the viewer stands on the right-hand shoulder.",
+  "camera": {
+    "f_px": 2660,
+    "width": 3840,
+    "height": 2160,
+    "fps": 30,
+    "position": [5.0, 0.0, 1.5],
+    "look_at": [0.0, 45.0, 1.0]
+  },
+  "road": { "lane_width": 3.6, "shoulder": 1.5 },
+  "car": { "model": "generic crossover, Tesla Model Y dimensions", "color": [0.55, 0.06, 0.05] },
+  "clips": [
+    { "name": "approach_30mph", "lane_x": -1.8, "heading": -1, "s0": 80, "v0_mph": 30, "accel": 0, "duration": 5.0 },
+    { "name": "recede_30mph", "lane_x": 1.8, "heading": 1, "s0": 12, "v0_mph": 30, "accel": 0, "duration": 5.0 },
+    { "name": "approach_braking", "lane_x": -1.8, "heading": -1, "s0": 80, "v0_mph": 45, "accel": -3.0, "duration": 3.6 },
+    { "name": "recede_accelerating", "lane_x": 1.8, "heading": 1, "s0": 12, "v0_mph": 15, "accel": 2.5, "duration": 5.0 }
+  ]
+}

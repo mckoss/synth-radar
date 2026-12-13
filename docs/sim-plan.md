@@ -83,7 +83,7 @@ and ~122 px on 5× (likely readable). The sim measures the real cut-off for each
 
 | Phase | Work | Exit |
 |---|---|---|
-| **S0: math check** (days) | EEVEE renders of one car approaching and receding, at constant speed and with acceleration. RF-DETR Nano and YOLO26n → tracks → `1/w` fit and v(t) | Speed within ±2 % of ground truth with known dimensions on clean renders; pipeline end to end |
+| **S0: math check** (done, §8) | EEVEE renders of one car approaching and receding, at constant speed and with acceleration. RF-DETR Nano and YOLO26n → tracks → `1/w` fit and v(t) | Speed within ±2 % of ground truth with known dimensions on clean renders; pipeline end to end |
 | **S1: realism** (1–2 weeks) | Cycles, the full camera layers of §3, hand shake, plates, scene randomization | Clips a detector treats like real video |
 | **S2: digital twin** | One field afternoon with the test fleet; side-by-side comparison (§4) | Sim-vs-real within tolerance, or a list of the missing layers |
 | **S3: sweeps and regression** | Speeds 15–60 mph, ranges 15–100 m, offsets 2–6 m, camera heights 1.3–1.7 m, cars, lenses, lighting, shake levels. A fixed small clip set plus cached detections run in CI | Accuracy map: where each lens and cue breaks down |
@@ -102,3 +102,60 @@ sim/
 ├── score/        # detect → track → fit → compare with ground truth; plots
 └── out/          # git-ignored renders
 ```
+
+Built so far: `sim/blender/` and `sim/score/`. See [`../sim/README.md`](../sim/README.md).
+
+## 8. S0 result (2026-12-13)
+
+Four 4K30 EEVEE clips at 1×, camera 1.5 m high on the right shoulder: a car approaching in the
+far lane (6.8 m to the side) and receding in the near lane (3.2 m), each at a constant 30 mph
+and under acceleration (braking from 45 mph at 3 m/s²; accelerating from 15 mph at 2.5 m/s²).
+Ranges run from 80 m to 12 m. The car is procedural, with Tesla Model Y outside dimensions.
+No blur, shake, noise or compression. The camera pose is known exactly.
+
+Three cues each give range per frame; a weighted fit of position against time over the whole
+track gives speed (a line at constant speed, a parabola under acceleration). Numbers are the
+error in mean speed, and in brackets the worst error at any instant.
+
+| Clip | Boxes | Height `f·H/h` | Ground (box bottom) | Width, true outline |
+|---|---|---|---|---|
+| approach 30 mph | exact | +0.02 % | −0.04 % | 0.00 % |
+| | YOLO26n | −1.2 % | −0.03 % | −2.0 % |
+| | RF-DETR Nano | −2.0 % | +0.03 % | −1.6 % |
+| approach, braking | exact | −0.03 % (−0.07) | −0.04 % (−0.11) | 0.00 % (−0.02) |
+| | YOLO26n | −3.3 % (−5.0) | −1.0 % (+4.8) | −0.9 % (−3.9) |
+| | RF-DETR Nano | −2.9 % (−4.4) | −0.8 % (−1.1) | −2.1 % (−3.3) |
+| recede 30 mph | exact | +0.07 % | +0.06 % | 0.00 % |
+| | YOLO26n | −32 % | +1.5 % | −2.1 % |
+| | RF-DETR Nano | −1.5 % | −0.9 % | +0.7 % |
+| recede, accelerating | exact | +0.01 % (+0.23) | +0.01 % (+0.21) | −0.02 % (+0.05) |
+| | YOLO26n | −55 % | +2.1 % (+2.8) | −4.0 % (−5.9) |
+| | RF-DETR Nano | −1.5 % (−2.1) | −0.4 % (−3.3) | +0.8 % (+0.9) |
+
+What it shows:
+
+- **The math is right.** With exact boxes every cue is within 0.1 % at constant speed and
+  0.25 % at any instant under acceleration.
+- **Exit criterion (±2 % with known dimensions): met by the ground cue with RF-DETR Nano on
+  all four clips** (mean error ≤ 0.9 %). The height and width cues land between −3 % and +1 %,
+  so they miss it on some clips. Under acceleration, instantaneous errors reach 3–5 %.
+- **Detector boxes run about 2 px large** on this car (both detectors, width and height). A
+  fixed pixel excess is a bigger fraction of a distant car, which makes far ranges read short
+  and biases the size cues by 1–3 %. The bottom edge is off by less than 1 px, which is why
+  the ground cue does better. Whether real cars show the same excess is a question for the
+  digital twin (S2); do not calibrate it away on CGI.
+- **The width cue needs the car's outline, not its length and width.** From the roadside the
+  box spans the width plus part of the length. Modelling the car as an L × W rectangle
+  overshoots by 6–16 % even with exact boxes, because real corners are rounded. Treating the
+  box as the width alone is off by up to 5 %. With the true plan-view outline it is exact.
+  With class priors instead of a known model, expect the height and ground cues to carry the
+  estimate.
+- **YOLO26n is unreliable on this car from behind**: confidence 0.2–0.5, a third of the
+  frames missed, and boxes that swallow background. RF-DETR Nano held the track on every
+  frame. This is likely the procedural car, not YOLO; S1 should use a real car model before
+  comparing detectors.
+- **Detection needs crops.** A car at 80 m is 60 px wide in a 4K frame. Both detectors run on
+  a window that follows the car at native resolution (`sim/score/detect.py`).
+
+The ground cue used the exact camera height and pitch. Handheld, those are the weak inputs
+(`plan.md` §3.3), so S1's shake and an unknown-height fit will test it properly.
